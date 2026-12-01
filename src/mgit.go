@@ -108,27 +108,28 @@ func main() {
 			lockfile: lockfile,
 		}
 
-		var path string
-		if len(os.Args) == 3 {
-			path = os.Args[2]
-		} else {
-			fmt.Println("Invalid arguments")
-			os.Exit(1)
+		var pathes []string
+		arguments := os.Args[2:]
+		for _, arg := range arguments {
+			pathes = append(pathes, arg)
 		}
 
-		data := readFile(path)
-		stat, err := os.Stat(path)
-		check(err)
+		for _, path := range pathes {
+			data := readFile(path)
+			stat, err := os.Stat(path)
+			check(err)
 
-		blob := object{
-			oid:   "",
-			data:  data,
-			_type: "blob",
+			blob := object{
+				oid:   "",
+				data:  data,
+				_type: "blob",
+			}
+
+			db.store(&blob)
+			ix.add(path, blob.oid, stat)
 		}
-		db.store(&blob)
-
-		ix.add(path, blob.oid, stat)
 		ix.writeUpdates()
+
 	default:
 		fmt.Printf("mgit: %s is not an mgit command\n", arg)
 	}

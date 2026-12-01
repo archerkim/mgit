@@ -50,6 +50,7 @@ func (index *index) add(pathname string, oid string, info os.FileInfo) {
 		indexEntry.gid = stat.Gid
 	}
 	index.entries[pathname] = indexEntry
+	index.sortByKeys()
 }
 
 func (index *index) writeUpdates() bool {
@@ -101,4 +102,13 @@ func (e indexEntry) toBytes() []byte {
 		b = append(b, 0)
 	}
 	return b
+}
+
+func (ix *index) sortByKeys() {
+	sortedKeys := slices.Sorted(maps.Keys(ix.entries))
+	var sortedEntries = make(map[string]indexEntry)
+	for _, k := range sortedKeys {
+		sortedEntries[k] = ix.entries[k]
+	}
+	ix.entries = sortedEntries
 }
