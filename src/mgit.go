@@ -94,7 +94,7 @@ func main() {
 		db_path := filepath.Join(mgit_path, "objects")
 		ix_path := filepath.Join(mgit_path, "index")
 
-		_, err := os.OpenFile(ix_path, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0644)
+		_, err := os.OpenFile(ix_path, os.O_RDWR|os.O_CREATE, 0644)
 		check(err)
 
 		db := database{pathname: db_path}
