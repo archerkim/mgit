@@ -111,7 +111,13 @@ func main() {
 		var pathes []string
 		arguments := os.Args[2:]
 		for _, arg := range arguments {
-			pathes = append(pathes, arg)
+			info, err := os.Stat(arg)
+			check(err)
+			if info.IsDir() {
+				pathes = append(pathes, listFiles(filepath.Join(root_path, arg))...)
+			} else {
+				pathes = append(pathes, arg)
+			}
 		}
 
 		for _, path := range pathes {
